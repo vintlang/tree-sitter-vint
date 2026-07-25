@@ -40,7 +40,7 @@ module.exports = grammar({
     package_statement: $ => seq('package', $.identifier),
     include_statement: $ => seq('include', $._expression),
 
-    variable_declaration: $ => seq('let', $.identifier, '=', $._expression),
+    variable_declaration: $ => seq('let', field('name', $.identifier), '=', field('value', $._expression)),
 
     return_statement: $ => seq('return', $._expression),
     break_statement: _ => 'break',
@@ -157,7 +157,7 @@ module.exports = grammar({
     ),
 
     call_expression: $ => choice(
-      prec(13, seq($.call_expression, '(', optional(commaSep($._expression)), ')')),
+      prec(13, seq(field('function', $.call_expression), '(', optional(commaSep($._expression)), ')')),
       $.member_expression,
     ),
 
@@ -191,9 +191,9 @@ module.exports = grammar({
     function_expression: $ => seq(
       'func',
       '(',
-      optional(commaSep($.identifier)),
+      optional(commaSep(field('parameter', $.identifier))),
       ')',
-      $._statement,
+      field('body', $._statement),
     ),
 
     async_expression: $ => prec(16, seq('async', $._expression)),
@@ -205,7 +205,7 @@ module.exports = grammar({
 
     object_literal: $ => seq('{', optional(commaSep($.pair)), '}'),
 
-    pair: $ => seq($._expression, ':', $._expression),
+    pair: $ => seq(field('key', $._expression), ':', field('value', $._expression)),
 
     string: $ => choice(
       seq('"', optional($._double_string_content), '"'),
